@@ -1,0 +1,52 @@
+# md2czm manifest for the 2025 coral interface simulations (Kvashin et al. 2026)
+#
+# Face keys must be quoted: an unquoted 010 is read by YAML as a number.
+# A dataset with a single interface gives 'normal' instead of 'faces'.
+# Atom types 1-3 are the mineral (Ca, C, O of aragonite).
+
+root: '\\nas.rz.tu-clausthal.de\iww\Projects\2024-DFG-Microcoral\05_Research\2025_Interface_traj_files'
+output: results_2025
+length_unit: um          # length unit of the MOOSE coral meshes
+mineral_types: [1, 2, 3]
+
+fit:                     # Appendix C of the paper
+  smooth_window: 15
+  smooth_poly: 3
+  env_threshold: 0.12
+  max_peaks: 6
+  residual_frac: 0.05
+  stress_unit: GPa
+
+datasets:
+  # protein-mediated (2JYP), one layer, three faces
+  1_2jyp:      {faces: {'100': x, '010': y, '001': z}}
+  # protein-mediated, two layers
+  2_2jyp_lin:  {faces: {'100': x, '010': y, '001': z}}
+  2_2jyp_perp: {normal: z}
+  # other protein (1L3Q) and mixed
+  1_1l3q:      {normal: z}
+  2_2jyp_1l3q: {normal: z}
+  # water-separated, letter = normal of the water layer, number = water molecules
+  #   x: 4935, y: 3591, z2: 2245, z9: 9574
+  water100:    {faces: {xtest: x, ytest: y, z9test: z}}
+  # Excluded after the first run (Nov 2026): no interface failure at the tracked gap
+  # (opening/slip within thermal noise, tractions of 1-4 GPa, runs of 39-80 frames).
+  #   water100/z2test (2245 molecules)
+  #   water110/1541, water110/5003
+  # water100:  z2test: z
+  # water110:  {faces: {'1541': z, '5003': z}}
+  # twins/ and single/ are bulk-crystal runs (no cohesive interface): not listed
+
+# Face averages written to czm_averaged.dat. The first two are Table md_params.
+groups:
+  protein:            [1_2jyp/100, 1_2jyp/010, 1_2jyp/001]
+  water:              [water100/xtest, water100/ytest, water100/z9test]
+  protein_2layer_lin: [2_2jyp_lin/100, 2_2jyp_lin/010, 2_2jyp_lin/001]
+  protein_2layer_perp: [2_2jyp_perp]
+  protein_1l3q:       [1_1l3q]
+  protein_2jyp_1l3q:  [2_2jyp_1l3q]
+
+# Per-job deviations from 'fit' (label prefix -> settings). Each one has to be
+# reported in the paper, so keep this empty unless there is a reason.
+overrides: {}
+#  water100/ytest/xy: {residual_frac: 0.30}   # the old batch had this for water (010) shear

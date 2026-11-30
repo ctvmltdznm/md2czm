@@ -1,0 +1,6 @@
+numpy
+scipy
+pandas
+matplotlib
+pyyaml
+ovito>=3.9
